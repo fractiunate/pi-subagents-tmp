@@ -62,9 +62,12 @@ export function createForkContextResolver(
 				if (!sessionFile) {
 					throw new Error("Session manager did not return a forked session file.");
 				}
-				if (!fs.existsSync(sessionFile)) {
-					throw new Error(`Session manager returned a forked session file that does not exist: ${sessionFile}`);
-				}
+				// NOTE: do not assert fs.existsSync(sessionFile) here.
+				// SessionManager.createBranchedSession defers writing the new .jsonl until
+				// the first assistant message is persisted (matches newSession() contract),
+				// e.g. when the parent session has no `type:"message"` entries with
+				// role="assistant" on the path-to-leaf yet. The returned path is reserved
+				// and valid; the child process will materialize the file on first write.
 				cachedSessionFiles.set(index, sessionFile);
 				return sessionFile;
 			} catch (error) {
